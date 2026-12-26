@@ -43,7 +43,7 @@ mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081"
 
 ### Database migrations
 
-Flyway migrations are stored in `database/migrations/` and run automatically on startup.
+Flyway migrations from `database/migrations/` are packaged into the application JAR and run automatically on startup. This lets the same migrations run locally and in Azure without relying on files outside the JAR.
 
 ### API endpoints
 
