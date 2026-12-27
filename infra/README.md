@@ -1,18 +1,23 @@
-# Infrastructure as Code (IaC) for MediLine
+# Azure role assignment template
 
-This directory contains Azure Bicep templates for deploying the MediLine application.
+The Bicep template in this directory assigns Azure roles at resource-group
+scope. It does **not** create or deploy the MediLine application, App Service,
+or database. For application deployment instructions, see the Azure App
+Service section in the [root README](../README.md).
 
 ## Files
 
-- `main.bicep` - Main template that orchestrates deployment
-- `roleAssignment.bicep` - Module for managing Azure role assignments
-- `parameters.json` - Parameters file for deployments
+- `main.bicep` - Orchestrates the role-assignment module
+- `roleAssignment.bicep` - Creates a resource-group role assignment
+- `parameters.json` - Example deployment parameters; replace the placeholder
+  principal IDs and role-assignment GUIDs before use
 
-## Deployment
+## Deploy role assignments
 
 ### Prerequisites
 
-1. Azure CLI installed and authenticated:
+1. Azure CLI installed and authenticated, with permission to create role
+   assignments:
    ```bash
    az login
    ```
@@ -22,15 +27,9 @@ This directory contains Azure Bicep templates for deploying the MediLine applica
    az group create --name mediline-rg --location eastus
    ```
 
-### Deploy
-
-1. Update `parameters.json` with your specific values:
-   - `principalIds`: Array of Azure object IDs (users/service principals)
-   - `roleAssignmentGuids`: Array of unique GUIDs for role assignments
-   - `location`: Azure region for resources
-   - `environment`: Deployment environment (dev/staging/prod)
-
-2. Deploy using Azure CLI:
+3. Update `parameters.json` with real values. Each `principalIds` entry must
+   have a corresponding unique GUID in `roleAssignmentGuids`.
+4. Deploy the role assignments:
    ```bash
    az deployment group create \
      --resource-group mediline-rg \
@@ -38,7 +37,10 @@ This directory contains Azure Bicep templates for deploying the MediLine applica
      --parameters @infra/parameters.json
    ```
 
-### Get Principal ID
+This template grants the Contributor role to each supplied principal. Use it
+only when that access is intended; it is not required to deploy the Web App.
+
+### Find a principal ID
 
 To find a user's or service principal's object ID:
 
@@ -56,17 +58,3 @@ az ad sp show --id /subscriptions/{subscription}/resourcegroups/{rg}/providers/m
 ```bash
 az ad group show --group "group-name" --query id -o tsv
 ```
-
-### Common Role Definition IDs
-
-- `b24988ac-6180-42a0-ab88-20f7382dd24c` - Contributor
-- `acdd72a7-3385-48ef-bd42-f606fba81ae7` - Reader
-- `8e3af657-a8ff-443c-a75c-2fe8c4bcb635` - Owner
-
-## Troubleshooting
-
-If deployment fails, check:
-1. Azure CLI is logged in: `az account show`
-2. Resource group exists: `az group show --name mediline-rg`
-3. Principal IDs are valid
-4. Role assignment GUIDs are unique
